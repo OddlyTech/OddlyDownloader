@@ -1,0 +1,15 @@
+/target/
+/dist/
+# Machine-specific build settings (e.g. a build-dir on another drive).
+/.cargo/config.toml
+# Machine-specific notes for developers and agents.
+/.local/
+/CLAUDE.local.md
+/.idea/
+/.vscode/
+*.pdb
+*.ilk
+*.tmp
+*.odpart
+*.odpart.json
+.DS_Store
