@@ -1,0 +1,79 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+exclude = ["vendor/librqbit-utp", "vendor/suppaftp"]
+default-members = ["crates/od-app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "MIT OR Apache-2.0"
+authors = ["OddlyDownloader Contributors"]
+publish = false
+
+[workspace.dependencies]
+od-bt = { path = "crates/od-bt" }
+od-core = { path = "crates/od-core" }
+od-http = { path = "crates/od-http" }
+od-platform = { path = "crates/od-platform" }
+od-service = { path = "crates/od-service" }
+od-ui = { path = "crates/od-ui" }
+
+anyhow = "1.0"
+base64 = "0.22"
+digest_auth = "0.3.1"
+async-channel = "2.5"
+clap = { version = "4.5", features = ["derive"] }
+directories = "6.0"
+fluent-bundle = "0.16"
+fluent-syntax = "0.12"
+gpui-kit = "0.8.1"
+httpdate = "1.0.3"
+ipnet = "2.12"
+# rustls instead of the default native-tls, so no OpenSSL on Linux.
+librqbit = { version = "9.1", default-features = false, features = ["rust-tls"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "system-proxy", "socks"] }
+rustls-platform-verifier = "0.7.1"
+rusqlite = { version = "0.41.1", features = ["bundled", "backup"] }
+percent-encoding = "2.3"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+semver = "1.0.28"
+suppaftp = { version = "12.2.1", default-features = false, features = ["tokio-rustls-aws-lc-rs"] }
+tempfile = "3.27"
+sys-locale = "0.3"
+thiserror = "2.0"
+tokio = { version = "1.48", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-util = "0.7"
+tokio-rustls = "0.26"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tray-icon = { version = "0.26.1", default-features = false, features = ["ksni"] }
+url = "2.5"
+unic-langid = "0.9"
+sha2 = "0.10"
+md5 = { package = "md-5", version = "0.10" }
+sha1_smol = "1.0.1"
+ring = "0.17.14"
+zeroize = "1.9"
+keyring-core = "1.0.1"
+
+[patch.crates-io]
+# RUSTSEC-2026-0293: retain the uTP API while using a fixed ring buffer.
+librqbit-utp = { path = "vendor/librqbit-utp" }
+# Accept established proxy tunnels without changing the FTP state machine.
+suppaftp = { path = "vendor/suppaftp" }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

@@ -1,0 +1,369 @@
+diff --git a/src/async_ftp.rs b/src/async_ftp.rs
+--- a/src/async_ftp.rs
++++ b/src/async_ftp.rs
+@@ -94,7 +94,10 @@
+     #[cfg_attr(docsrs, doc(cfg(feature = "async-secure")))]
+     #[doc(inline)]
+     pub use super::tokio_ftp::AsyncTlsConnector;
+-    pub use super::tokio_ftp::{AsyncNoTlsStream, ImplAsyncFtpStream};
++    pub use super::tokio_ftp::{
++        AsyncNoTlsStream, ImplAsyncFtpStream, TokioPassiveSocketBuilder, TokioSocket,
++        TokioTransport,
++    };
+     pub type AsyncFtpStream = ImplAsyncFtpStream<AsyncNoTlsStream>;
+ 
+     #[cfg(all(feature = "tokio", feature = "tokio-async-native-tls"))]
+diff --git a/src/async_ftp/tokio_ftp.rs b/src/async_ftp/tokio_ftp.rs
+--- a/src/async_ftp/tokio_ftp.rs
++++ b/src/async_ftp/tokio_ftp.rs
+@@ -4,6 +4,7 @@
+ 
+ mod control;
+ mod data_stream;
++mod socket;
+ mod tls;
+ mod transfer_stream;
+ 
+@@ -21,6 +22,7 @@
+ pub use control::ControlSocket;
+ use control::{ControlChannel, SharedControl};
+ pub use data_stream::DataStream;
++pub use socket::{TokioSocket, TokioTransport};
+ #[cfg(feature = "async-secure")]
+ pub use tls::AsyncTlsConnector;
+ #[cfg(feature = "tokio-async-native-tls")]
+@@ -48,6 +50,11 @@
+ ///
+ /// It takes a [`SocketAddr`] and returns a [`TcpStream`].
+ pub type TokioPassiveStreamBuilder = dyn Fn(SocketAddr) -> Pin<Box<dyn Future<Output = FtpResult<TcpStream>> + Send + Sync>>
++    + Send
++    + Sync;
++
++/// Builds a direct data socket or an already authenticated proxy tunnel.
++pub type TokioPassiveSocketBuilder = dyn Fn(SocketAddr) -> Pin<Box<dyn Future<Output = FtpResult<TokioSocket>> + Send + Sync>>
+     + Send
+     + Sync;
+ 
+@@ -72,7 +79,7 @@
+     /// [`ImplAsyncFtpStream::put_file`] and [`ImplAsyncFtpStream::append_file`] send CRLF line
+     /// endings.
+     ascii_transfer: bool,
+-    passive_stream_builder: Box<TokioPassiveStreamBuilder>,
++    passive_stream_builder: Box<TokioPassiveSocketBuilder>,
+     #[cfg(not(feature = "async-secure"))]
+     marker: PhantomData<T>,
+     #[cfg(feature = "async-secure")]
+@@ -108,6 +115,11 @@
+ 
+     /// Connect using provided configured tcp stream
+     pub async fn connect_with_stream(stream: TcpStream) -> FtpResult<Self> {
++        Self::connect_with_socket(stream.into()).await
++    }
++
++    /// Connect using an established transport, retaining any outer proxy TLS.
++    pub async fn connect_with_socket(stream: TokioSocket) -> FtpResult<Self> {
+         debug!("Established connection with server");
+         let mut ftp_stream = ImplAsyncFtpStream {
+             control: ControlChannel::shared(DataStream::Tcp(stream), Arc::new(Utf8Encoding)),
+@@ -176,9 +188,9 @@
+         debug!("TLS OK; initializing ssl stream");
+         let plain = control::into_exclusive(self.control)?;
+         let encoding = Arc::clone(&plain.encoding);
+-        let plain = plain.reader.into_inner().into_tcp_stream()?;
++        let plain = plain.reader.into_inner().into_socket()?;
+         let stream = tls_connector
+-            .connect(domain, plain)
++            .connect_socket(domain, plain)
+             .await
+             .map_err(|e| FtpError::SecureError(format!("{e}")))?;
+         let secured_ftp_tream = ImplAsyncFtpStream {
+@@ -285,6 +297,21 @@
+             + Sync
+             + 'static,
+     {
++        self.passive_stream_builder = Box::new(move |address| {
++            let future = stream_builder(address);
++            Box::pin(async move { future.await.map(TokioSocket::from) })
++        });
++        self
++    }
++
++    /// Use the same proxy route for passive data connections as for control.
++    pub fn passive_socket_builder<F>(mut self, stream_builder: F) -> Self
++    where
++        F: Fn(SocketAddr) -> Pin<Box<dyn Future<Output = FtpResult<TokioSocket>> + Send + Sync>>
++            + Send
++            + Sync
++            + 'static,
++    {
+         self.passive_stream_builder = Box::new(stream_builder);
+         self
+     }
+@@ -388,7 +415,7 @@
+         let plain = control::into_exclusive(self.control)?;
+         let encoding = Arc::clone(&plain.encoding);
+         let plain = plain.reader.into_inner().into_tcp_stream()?;
+-        self.control = ControlChannel::shared(DataStream::Tcp(plain), encoding);
++        self.control = ControlChannel::shared(DataStream::Tcp(plain.into()), encoding);
+         Ok(self)
+     }
+ 
+@@ -1138,7 +1165,7 @@
+                         )));
+                     }
+                 };
+-                (response, stream)
++                (response, TokioSocket::from(stream))
+             }
+             Mode::ExtendedPassive => {
+                 let address = self.epsv(cc).await?;
+@@ -1165,7 +1192,7 @@
+         let data_stream = match (self.tls_ctx.as_ref(), self.domain.as_ref()) {
+             (Some(tls_ctx), Some(domain)) => DataStream::Ssl(Box::new(
+                 tls_ctx
+-                    .connect(domain, stream)
++                    .connect_socket(domain, stream)
+                     .await
+                     .map_err(|error| FtpError::SecureError(format!("{error}")))?,
+             )),
+@@ -1290,11 +1317,12 @@
+         lines
+     }
+ 
+-    fn default_passive_stream_builder() -> Box<TokioPassiveStreamBuilder> {
++    fn default_passive_stream_builder() -> Box<TokioPassiveSocketBuilder> {
+         Box::new(|address| {
+             Box::pin(async move {
+                 TcpStream::connect(address)
+                     .await
++                    .map(TokioSocket::from)
+                     .map_err(FtpError::ConnectionError)
+             })
+         })
+diff --git a/src/async_ftp/tokio_ftp/data_stream.rs b/src/async_ftp/tokio_ftp/data_stream.rs
+--- a/src/async_ftp/tokio_ftp/data_stream.rs
++++ b/src/async_ftp/tokio_ftp/data_stream.rs
+@@ -11,7 +11,7 @@
+ #[cfg(feature = "tokio")]
+ use tokio::net::TcpStream;
+ 
+-use super::TokioTlsStream;
++use super::{TokioSocket, TokioTlsStream};
+ 
+ /// Data Stream used for communications. It can be both of type Tcp in case of plain communication or Ssl in case of FTPS
+ #[derive(Debug)]
+@@ -20,7 +20,7 @@
+ where
+     T: TokioTlsStream + Send,
+ {
+-    Tcp(#[pin] TcpStream),
++    Tcp(#[pin] TokioSocket),
+     Ssl(#[pin] Box<T>),
+ }
+ 
+@@ -34,8 +34,16 @@
+     /// Returns an error if the underlying secure stream cannot be turned into a [`TcpStream`].
+     pub fn into_tcp_stream(self) -> crate::FtpResult<TcpStream> {
+         match self {
++            DataStream::Tcp(stream) => stream.into_tcp_stream(),
++            DataStream::Ssl(stream) => stream.tcp_stream(),
++        }
++    }
++
++    /// Preserve an established proxy tunnel when starting FTP TLS.
++    pub fn into_socket(self) -> crate::FtpResult<TokioSocket> {
++        match self {
+             DataStream::Tcp(stream) => Ok(stream),
+-            DataStream::Ssl(stream) => stream.tcp_stream(),
++            DataStream::Ssl(stream) => stream.tcp_stream().map(TokioSocket::from),
+         }
+     }
+ }
+@@ -47,7 +55,7 @@
+     /// Returns a reference to the underlying TcpStream.
+     pub fn get_ref(&self) -> &TcpStream {
+         match self {
+-            DataStream::Tcp(stream) => stream,
++            DataStream::Tcp(stream) => stream.get_ref(),
+             DataStream::Ssl(stream) => stream.get_ref(),
+         }
+     }
+diff --git a/src/async_ftp/tokio_ftp/socket.rs b/src/async_ftp/tokio_ftp/socket.rs
+--- /dev/null
++++ b/src/async_ftp/tokio_ftp/socket.rs
+@@ -0,0 +1,97 @@
++//! Connected transports for FTP, including authenticated proxy tunnels.
++
++use std::fmt;
++use std::pin::Pin;
++use std::task::{Context, Poll};
++
++use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
++use tokio::net::TcpStream;
++
++/// An established transport that retains access to its underlying socket.
++///
++/// TLS to a proxy is part of this transport, independent of FTP's own TLS.
++pub trait TokioTransport: AsyncRead + AsyncWrite + Unpin + Send + Sync + fmt::Debug {
++    fn get_ref(&self) -> &TcpStream;
++}
++
++/// A direct socket or an established tunnel. No local relay is created.
++pub enum TokioSocket {
++    Tcp(TcpStream),
++    Tunnel(Box<dyn TokioTransport>),
++}
++
++impl fmt::Debug for TokioSocket {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.write_str("TokioSocket(..)")
++    }
++}
++
++impl From<TcpStream> for TokioSocket {
++    fn from(stream: TcpStream) -> Self {
++        Self::Tcp(stream)
++    }
++}
++
++impl TokioSocket {
++    pub fn tunnel(transport: impl TokioTransport + 'static) -> Self {
++        Self::Tunnel(Box::new(transport))
++    }
++
++    pub fn get_ref(&self) -> &TcpStream {
++        match self {
++            Self::Tcp(stream) => stream,
++            Self::Tunnel(stream) => stream.get_ref(),
++        }
++    }
++
++    /// A tunnel cannot be unwrapped without silently discarding its protection.
++    pub fn into_tcp_stream(self) -> crate::FtpResult<TcpStream> {
++        match self {
++            Self::Tcp(stream) => Ok(stream),
++            Self::Tunnel(_) => Err(crate::FtpError::ConnectionError(std::io::Error::new(
++                std::io::ErrorKind::Unsupported,
++                "cannot discard an established tunnel",
++            ))),
++        }
++    }
++}
++
++impl AsyncRead for TokioSocket {
++    fn poll_read(
++        self: Pin<&mut Self>,
++        cx: &mut Context<'_>,
++        buf: &mut ReadBuf<'_>,
++    ) -> Poll<std::io::Result<()>> {
++        match self.get_mut() {
++            Self::Tcp(stream) => Pin::new(stream).poll_read(cx, buf),
++            Self::Tunnel(stream) => Pin::new(stream.as_mut()).poll_read(cx, buf),
++        }
++    }
++}
++
++impl AsyncWrite for TokioSocket {
++    fn poll_write(
++        self: Pin<&mut Self>,
++        cx: &mut Context<'_>,
++        buf: &[u8],
++    ) -> Poll<std::io::Result<usize>> {
++        match self.get_mut() {
++            Self::Tcp(stream) => Pin::new(stream).poll_write(cx, buf),
++            Self::Tunnel(stream) => Pin::new(stream.as_mut()).poll_write(cx, buf),
++        }
++    }
++
++    fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<std::io::Result<()>> {
++        match self.get_mut() {
++            Self::Tcp(stream) => Pin::new(stream).poll_flush(cx),
++            Self::Tunnel(stream) => Pin::new(stream.as_mut()).poll_flush(cx),
++        }
++    }
++
++    fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<std::io::Result<()>> {
++        match self.get_mut() {
++            Self::Tcp(stream) => Pin::new(stream).poll_shutdown(cx),
++            Self::Tunnel(stream) => Pin::new(stream.as_mut()).poll_shutdown(cx),
++        }
++    }
++}
+diff --git a/src/async_ftp/tokio_ftp/tls.rs b/src/async_ftp/tokio_ftp/tls.rs
+--- a/src/async_ftp/tokio_ftp/tls.rs
++++ b/src/async_ftp/tokio_ftp/tls.rs
+@@ -33,6 +33,16 @@
+     ///
+     /// Returns an error when the TLS session cannot be established.
+     async fn connect(&self, domain: &str, stream: TcpStream) -> crate::FtpResult<Self::Stream>;
++
++    /// Establish FTP TLS while preserving an outer proxy transport.
++    /// Backends that do not implement tunnels reject them rather than unwrap TLS.
++    async fn connect_socket(
++        &self,
++        domain: &str,
++        stream: super::TokioSocket,
++    ) -> crate::FtpResult<Self::Stream> {
++        self.connect(domain, stream.into_tcp_stream()?).await
++    }
+ }
+ 
+ /// A trait for a Tokio based TLS stream.
+diff --git a/src/async_ftp/tokio_ftp/tls/rustls.rs b/src/async_ftp/tokio_ftp/tls/rustls.rs
+--- a/src/async_ftp/tokio_ftp/tls/rustls.rs
++++ b/src/async_ftp/tokio_ftp/tls/rustls.rs
+@@ -12,6 +12,7 @@
+ use tokio_rustls::TlsConnector as RustlsTlsConnector;
+ use tokio_rustls::client::TlsStream;
+ 
++use super::super::TokioSocket;
+ use super::{AsyncTlsConnector, TokioTlsStream};
+ use crate::{FtpError, FtpResult};
+ 
+@@ -37,6 +38,10 @@
+     type Stream = AsyncRustlsStream;
+ 
+     async fn connect(&self, domain: &str, stream: TcpStream) -> FtpResult<Self::Stream> {
++        self.connect_socket(domain, stream.into()).await
++    }
++
++    async fn connect_socket(&self, domain: &str, stream: TokioSocket) -> FtpResult<Self::Stream> {
+         let domain = domain.to_owned();
+         let server_name =
+             ServerName::try_from(domain).map_err(|e| FtpError::SecureError(e.to_string()))?;
+@@ -53,11 +58,11 @@
+ #[pin_project(project = AsyncRustlsStreamProj)]
+ pub struct AsyncRustlsStream {
+     #[pin]
+-    stream: TlsStream<TcpStream>,
++    stream: TlsStream<TokioSocket>,
+ }
+ 
+-impl From<TlsStream<TcpStream>> for AsyncRustlsStream {
+-    fn from(stream: TlsStream<TcpStream>) -> Self {
++impl From<TlsStream<TokioSocket>> for AsyncRustlsStream {
++    fn from(stream: TlsStream<TokioSocket>) -> Self {
+         Self { stream }
+     }
+ }
+@@ -97,10 +102,10 @@
+ }
+ 
+ impl TokioTlsStream for AsyncRustlsStream {
+-    type InnerStream = TlsStream<TcpStream>;
++    type InnerStream = TlsStream<TokioSocket>;
+ 
+     fn get_ref(&self) -> &TcpStream {
+-        self.stream.get_ref().0
++        self.stream.get_ref().0.get_ref()
+     }
+ 
+     fn mut_ref(&mut self) -> &mut Self::InnerStream {
+@@ -108,6 +113,6 @@
+     }
+ 
+     fn tcp_stream(self) -> crate::FtpResult<TcpStream> {
+-        Ok(self.stream.into_inner().0)
++        self.stream.into_inner().0.into_tcp_stream()
+     }
+ }

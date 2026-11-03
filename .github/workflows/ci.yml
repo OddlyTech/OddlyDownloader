@@ -38,15 +38,22 @@ jobs:
           toolchain: 1.96.1
           components: clippy
       - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
       - name: Install Linux system libraries
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libfontconfig-dev libvulkan1
+          sudo apt-get install -y libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libfontconfig-dev libvulkan1 libdbus-1-dev
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Build binaries
+        run: cargo build --workspace --locked
       - name: Tests
         run: cargo test --workspace --locked
+      - name: Headless native messaging probe
+        run: python scripts/check-native-probe.py --bin-dir target/debug
 
   licenses:
     runs-on: ubuntu-latest
@@ -54,4 +61,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: taiki-e/install-action@cargo-deny
-      - run: cargo deny check advisories bans licenses sources
+      - run: cargo deny --locked check advisories bans licenses sources
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Audit headless dependencies without advisory exemptions
+        run: python scripts/check-headless-deps.py
+      - name: Check the approved advisory versions
+        run: python scripts/check-advisory-scope.py
+      - name: Development script regressions
+        run: python -m unittest discover -s scripts/tests
+      - name: Verify the FTP transport patch and licenses
+        run: python scripts/verify-ftp-vendor.py --fetch
+      - name: Verify the uTP security patch
+        run: python scripts/verify-vendor.py --fetch
+
+  extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test extension/tests/*.test.js

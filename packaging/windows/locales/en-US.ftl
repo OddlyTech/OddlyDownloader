@@ -1,0 +1,10 @@
+installer-product-name = OddlyDownloader
+installer-file-description = OddlyDownloader Installer
+installer-section = Application files
+installer-invalid-directory = This folder cannot be used. Choose an empty folder or the registered OddlyDownloader installation folder. Avoid links and overly long paths.
+installer-busy = Close OddlyDownloader, its background service and any other installer, then try again.
+installer-failed = Installation could not finish. The previous files have been restored. Check the folder permissions and free space, then try again.
+installer-rollback-failed = Installation could not finish and some previous files could not be restored. Keep the backup folder inside the installation folder for recovery.
+installer-uninstall-failed = Some files could not be removed. Close programs using this folder, check its permissions, and run the uninstaller again.
+installer-cleanup-warning = Installation finished, but some backup files could not be removed. They have been kept inside the installation folder.
+installer-requires-windows64 = This installer requires 64-bit Windows.

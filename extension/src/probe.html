@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link rel="stylesheet" href="probe.css">
+    <script type="module" src="probe.js"></script>
+  </head>
+  <body>
+    <p id="load-error" role="alert"></p>
+    <main hidden>
+      <header>
+        <h1 data-l10n="page-title"></h1>
+        <p data-l10n="page-description"></p>
+      </header>
+      <section aria-labelledby="connection-title">
+        <h2 id="connection-title" data-l10n="connection-title"></h2>
+        <div class="actions">
+          <button type="button" id="connect" data-l10n="connect"></button>
+          <button type="button" id="disconnect" data-l10n="disconnect"></button>
+          <button type="button" id="ping" data-l10n="ping"></button>
+          <button type="button" id="idle" data-l10n="idle"></button>
+          <button type="button" id="launch" data-l10n="launch"></button>
+        </div>
+        <p data-l10n="connection-help" class="hint"></p>
+      </section>
+      <form id="probe-form" action="#" method="get">
+        <fieldset>
+          <legend data-l10n="size-title"></legend>
+          <div class="field">
+            <label for="payload-bytes" data-l10n="payload-label"></label>
+            <input id="payload-bytes" name="payload_bytes" type="number" min="0" max="16776960" step="1" value="1024" required aria-describedby="size-help">
+          </div>
+          <div class="field">
+            <label for="reply-bytes" data-l10n="reply-label"></label>
+            <input id="reply-bytes" name="reply_bytes" type="number" min="0" max="1048577" step="1" value="0" required aria-describedby="size-help">
+          </div>
+          <p id="size-help" class="hint" data-l10n="size-help"></p>
+          <button type="submit" id="probe" data-l10n="probe"></button>
+        </fieldset>
+      </form>
+      <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <section aria-labelledby="result-title">
+        <h2 id="result-title" data-l10n="result-title"></h2>
+        <pre id="result" tabindex="0"></pre>
+      </section>
+    </main>
+  </body>
+</html>

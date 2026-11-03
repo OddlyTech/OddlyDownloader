@@ -1,0 +1,33 @@
+[package]
+name = "od-app"
+description = "OddlyDownloader desktop application"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "oddlydownloader"
+path = "src/main.rs"
+# Exercise startup through the real binary, without linking an empty test harness.
+test = false
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+od-core.workspace = true
+od-ui.workspace = true
+od-service.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+async-channel.workspace = true
+od-http = { workspace = true, features = ["test-server"] }
+od-platform.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

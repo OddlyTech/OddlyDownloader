@@ -1,0 +1,149 @@
+name: Desktop artifacts
+
+on:
+  push:
+    tags: ['v0.2.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.96.1
+          components: rustfmt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: taiki-e/install-action@cargo-deny
+      - run: cargo fmt --all --check
+      - run: cargo deny --locked check advisories bans licenses sources
+      - run: python scripts/check-headless-deps.py
+      - run: python scripts/check-advisory-scope.py
+      - run: python -m unittest discover -s scripts/tests
+      - run: python scripts/verify-vendor.py --fetch
+      - run: python scripts/verify-ftp-vendor.py --fetch
+
+  package:
+    needs: policy
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+          - os: macos-15
+            target: aarch64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    env:
+      CARGO_BUILD_TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.96.1
+          components: clippy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: desktop-${{ matrix.target }}
+      - name: Install Linux system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libfontconfig-dev libvulkan1 libdbus-1-dev libssl-dev
+      - name: Check every workspace target
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Run offline and virtual desktop tests
+        run: cargo test --workspace --locked
+      - name: Build native desktop archive with notices
+        run: python scripts/package-desktop.py --target ${{ matrix.target }} --output-dir dist/desktop
+      - name: Verify extracted application without opening a window
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          archives = [path for path in Path('dist/desktop').iterdir() if path.name.endswith(('.zip', '.tar.gz'))]
+          if len(archives) != 1:
+              raise RuntimeError('expected one desktop archive')
+          subprocess.run([sys.executable, 'scripts/check-desktop-package.py', str(archives[0])], check=True)
+      - name: Obtain the pinned NSIS compiler archive
+        if: runner.os == 'Windows'
+        shell: python
+        run: |
+          import hashlib
+          import json
+          from pathlib import Path
+          import urllib.request
+          tool = json.loads(Path('packaging/windows/nsis.json').read_text(encoding='utf-8'))
+          with urllib.request.urlopen(tool['source'], timeout=60) as response:
+              if not response.url.startswith('https://'):
+                  raise RuntimeError('NSIS download must remain HTTPS')
+              data = response.read(tool['bytes'] + 1)
+          if len(data) != tool['bytes'] or hashlib.sha256(data).hexdigest() != tool['sha256']:
+              raise RuntimeError('NSIS distribution differs from the pinned archive')
+          with Path('dist/nsis-3.13.zip').open('xb') as output:
+              output.write(data)
+      - name: Compile Windows installer without installing it
+        if: runner.os == 'Windows'
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          archives = list(Path('dist/desktop').glob('*.zip'))
+          if len(archives) != 1:
+              raise RuntimeError('expected one verified desktop zip')
+          subprocess.run([
+              sys.executable, 'scripts/package-windows-installer.py', str(archives[0]),
+              '--smoke-report', 'dist/desktop/desktop-smoke.json',
+              '--nsis-archive', 'dist/nsis-3.13.zip',
+              '--output-dir', 'dist/windows-installer',
+          ], check=True)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oddlydownloader-${{ matrix.target }}
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            dist/desktop/*.zip
+            dist/desktop/*.tar.gz
+            dist/desktop/*.sha256
+            dist/desktop/package-result.json
+            dist/desktop/desktop-smoke.json
+            dist/windows-installer/*-nsis.exe
+            dist/windows-installer/*.sha256
+            dist/windows-installer/installer-result.json
+            dist/windows-installer/inputs/plan.json
+            dist/windows-installer/inputs/makensis.log
+      - name: Preserve failed build and smoke evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddlydownloader-failure-${{ matrix.target }}
+          if-no-files-found: ignore
+          retention-days: 14
+          path: |
+            dist/desktop/*.log
+            dist/desktop/*.json
+            dist/desktop/*.jsonl
+            dist/windows-installer/*.json
+            dist/windows-installer/inputs/*.json
+            dist/windows-installer/inputs/*.log

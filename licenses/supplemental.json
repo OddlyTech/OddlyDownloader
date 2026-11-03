@@ -1,0 +1,349 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "packages": [
+        "assert_cfg@0.1.0"
+      ],
+      "revision": "4799cdc4e5e1a94ef6bdb24d8c5e7a71c72e2601",
+      "files": [
+        {
+          "file": "supplemental/assert_cfg-0.1.0/LICENSE-ZLIB.md",
+          "source": "https://raw.githubusercontent.com/rodrimati1992/assert_cfg/4799cdc4e5e1a94ef6bdb24d8c5e7a71c72e2601/LICENSE-ZLIB.md",
+          "sha256": "a2f6f941d80949cd8df8418463b221d9c0ea6f86d8b921c48b8e8872ce44de12"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "governor@0.10.4"
+      ],
+      "revision": "9f3a79dd47dd32acd589c562b8d4fefe99b93372",
+      "files": [
+        {
+          "file": "supplemental/governor-0.10.4/LICENSE",
+          "source": "https://raw.githubusercontent.com/boinkor-net/governor/9f3a79dd47dd32acd589c562b8d4fefe99b93372/LICENSE",
+          "sha256": "2248fdedb215c73b6431d4c0419c6476c0aa19621fa94041aa7c5a3ce952e5cc"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "lazy-regex-proc_macros@3.6.2"
+      ],
+      "revision": "3263b3380ef7ca68f134340a44da87b34311edb8",
+      "files": [
+        {
+          "file": "supplemental/lazy-regex-proc_macros-3.6.2/LICENSE",
+          "source": "https://raw.githubusercontent.com/Canop/lazy-regex/3263b3380ef7ca68f134340a44da87b34311edb8/LICENSE",
+          "sha256": "89461664ce2aee7d80ea8fba7118fe7abd490d76ba435cf1d81d3128e060711f"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "librqbit-bencode@9.1.0",
+        "librqbit-buffers@9.1.0",
+        "librqbit-clone-to-owned@9.1.0",
+        "librqbit-core@9.1.0",
+        "librqbit-dht@9.1.0",
+        "librqbit-lsd@9.1.0",
+        "librqbit-peer-protocol@9.1.0",
+        "librqbit-sha1-wrapper@9.1.0",
+        "librqbit-tracker-comms@9.1.0",
+        "librqbit-upnp@9.1.0",
+        "librqbit@9.1.0"
+      ],
+      "revision": "4309d38769ef93f6ee4f01a1ab147009a197fa8f",
+      "files": [
+        {
+          "file": "supplemental/rqbit-9.1.0/NOTICE",
+          "source": "https://raw.githubusercontent.com/ikatson/rqbit/4309d38769ef93f6ee4f01a1ab147009a197fa8f/LICENSE",
+          "sha256": "6e6c6641a80b24c933a77886da6091f617131f925a24e593fcc1ccc47fb0a8a5"
+        }
+      ],
+      "include_apache_text": true
+    },
+    {
+      "packages": [
+        "accesskit@0.24.1"
+      ],
+      "revision": "a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969",
+      "files": [
+        {
+          "file": "supplemental/accesskit-0.24.1/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/AccessKit/accesskit/a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "file": "supplemental/accesskit-0.24.1/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/AccessKit/accesskit/a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "accesskit_consumer@0.38.0",
+        "accesskit_windows@0.34.0"
+      ],
+      "revision": "c88605b96d04431f9c3c792464a0f2f253480e94",
+      "files": [
+        {
+          "file": "supplemental/accesskit_consumer-0.38.0/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/AccessKit/accesskit/c88605b96d04431f9c3c792464a0f2f253480e94/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "file": "supplemental/accesskit_consumer-0.38.0/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/AccessKit/accesskit/c88605b96d04431f9c3c792464a0f2f253480e94/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "fluent-langneg@0.13.1"
+      ],
+      "revision": "7fdc590466ea63ca2367ac10fb1b881fe561f1a8",
+      "files": [
+        {
+          "file": "supplemental/fluent-langneg-0.13.1/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/projectfluent/fluent-langneg-rs/7fdc590466ea63ca2367ac10fb1b881fe561f1a8/LICENSE-MIT",
+          "sha256": "016fcc02048817d628b04b140c54db290fd9d29a5e8a55b77871194e810716ac"
+        },
+        {
+          "file": "supplemental/fluent-langneg-0.13.1/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/projectfluent/fluent-langneg-rs/7fdc590466ea63ca2367ac10fb1b881fe561f1a8/LICENSE-APACHE",
+          "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "gpui-kit@0.8.1"
+      ],
+      "revision": "99576db58ec8103417c41a092e891b4022d24e7e",
+      "files": [
+        {
+          "file": "supplemental/gpui-kit-0.8.1/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/longbridge/gpui-kit/99576db58ec8103417c41a092e891b4022d24e7e/LICENSE-APACHE",
+          "sha256": "d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "intl_pluralrules@7.0.2"
+      ],
+      "revision": "d0715d5b7cca72e228d6e6c4de154bd30dfdd06a",
+      "files": [
+        {
+          "file": "supplemental/intl_pluralrules-7.0.2/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/zbraniecki/pluralrules/d0715d5b7cca72e228d6e6c4de154bd30dfdd06a/intl_pluralrules/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "file": "supplemental/intl_pluralrules-7.0.2/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/zbraniecki/pluralrules/d0715d5b7cca72e228d6e6c4de154bd30dfdd06a/intl_pluralrules/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "lyon@1.0.19",
+        "lyon_path@1.0.19"
+      ],
+      "revision": "56219c95c658d4f39de7b190d98e57d5773ba241",
+      "files": [
+        {
+          "file": "supplemental/lyon-1.0.19/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-MIT",
+          "sha256": "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e"
+        },
+        {
+          "file": "supplemental/lyon-1.0.19/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-APACHE",
+          "sha256": "216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "lyon_algorithms@1.0.22",
+        "lyon_geom@1.0.20",
+        "lyon_tessellation@1.0.23"
+      ],
+      "revision": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "files": [
+        {
+          "file": "supplemental/lyon_algorithms-1.0.22/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/nical/lyon/db98d26a1a90076a7a894262dcb51117eef643c8/LICENSE-MIT",
+          "sha256": "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e"
+        },
+        {
+          "file": "supplemental/lyon_algorithms-1.0.22/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/nical/lyon/db98d26a1a90076a7a894262dcb51117eef643c8/LICENSE-APACHE",
+          "sha256": "216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "profiling-procmacros@1.0.18",
+        "profiling@1.0.18"
+      ],
+      "revision": "8271551172eb6fa4cba47369aedd93790c623df9",
+      "files": [
+        {
+          "file": "supplemental/profiling-procmacros-1.0.18/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/aclysma/profiling/8271551172eb6fa4cba47369aedd93790c623df9/LICENSE-MIT",
+          "sha256": "c8167fdeeed46d3f244d3f85c5bf998ce889343691c32be2c61a8bc4b5c08333"
+        },
+        {
+          "file": "supplemental/profiling-procmacros-1.0.18/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/aclysma/profiling/8271551172eb6fa4cba47369aedd93790c623df9/LICENSE-APACHE",
+          "sha256": "10d30a673cd5e9349bdc02aeb48f14b3386d27d0da32df8f0a555d4aa16aa551"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "pulp-wasm-simd-flag@0.1.1"
+      ],
+      "revision": "5eb07fd7b68edf0a5e19f71737d315f72a510295",
+      "files": [
+        {
+          "file": "supplemental/pulp-wasm-simd-flag-0.1.1/LICENSE",
+          "source": "https://raw.githubusercontent.com/sarah-quinones/pulp/5eb07fd7b68edf0a5e19f71737d315f72a510295/LICENSE",
+          "sha256": "d64f878c89bd5f1e5ada7e4aad57690b122727cf5229b7b87ea1980c188da1d9"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "rust-i18n-macro@4.2.4",
+        "rust-i18n-support@4.2.4"
+      ],
+      "revision": "5f3ea5ba03395f2f2908e3587e01788cfdfd3555",
+      "files": [
+        {
+          "file": "supplemental/rust-i18n-macro-4.2.4/LICENSE",
+          "source": "https://raw.githubusercontent.com/longbridge/rust-i18n/5f3ea5ba03395f2f2908e3587e01788cfdfd3555/LICENSE",
+          "sha256": "d6fde6c28ecbccfc7f6d97c0badbb14bbea2cc8f5e81a8c1537204bdfed9a6d5"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "seahash@4.1.0"
+      ],
+      "revision": "94b632aeac099031c373599313d5b5f0acbbaec0",
+      "files": [
+        {
+          "file": "supplemental/seahash-4.1.0/LICENSE",
+          "source": "https://gitlab.redox-os.org/redox-os/seahash/-/raw/3088c5c912b70b586d27bf553fbe964e025a2c89/LICENSE",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        }
+      ],
+      "note": "发布包及原提交声明 MIT，但未附完整文本；补入同一上游 3088c5c912b70b586d27bf553fbe964e025a2c89 的 fix: add missing MIT license text，原文不含单独版权行，未自行补写。"
+    },
+    {
+      "packages": [
+        "simd_helpers@0.1.0"
+      ],
+      "revision": "ca1a2f84aa386d758e98f8a609d990263932fb85",
+      "files": [
+        {
+          "file": "supplemental/simd_helpers-0.1.0/LICENSE",
+          "source": "https://raw.githubusercontent.com/lu-zero/simd_helpers/82040194cd05affb060bf94d6f19f82a771d07fb/LICENSE",
+          "sha256": "d69f24ad84ec2ade64c0b68bdb31b41170e997b158370342056918329cc9af1e"
+        }
+      ],
+      "note": "发布包及原提交声明 MIT，但未附完整文本；补入同一上游 82040194cd05affb060bf94d6f19f82a771d07fb 后补的 MIT 文件，保留其中原版权声明。"
+    },
+    {
+      "packages": [
+        "svg_fmt@0.4.5"
+      ],
+      "revision": "93f414cd572b5c2781df93dbdc068ed13443d05a",
+      "files": [
+        {
+          "file": "supplemental/svg_fmt-0.4.5/LICENSE",
+          "source": "https://raw.githubusercontent.com/nical/rust_debug/93f414cd572b5c2781df93dbdc068ed13443d05a/LICENSE",
+          "sha256": "7e98bed7f100747aaae7d82ab94fbe6b76fd6b84b09a3aaa413bff8196d0fbb1"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "taffy@0.15.1"
+      ],
+      "revision": "0064bd54cbe38bf1d8bcd6ec6ab0704d45fb048a",
+      "files": [
+        {
+          "file": "supplemental/taffy-0.15.1/LICENSE",
+          "source": "https://raw.githubusercontent.com/DioxusLabs/taffy/0064bd54cbe38bf1d8bcd6ec6ab0704d45fb048a/LICENSE",
+          "sha256": "f97daf1a0124413dccf399a4e6626b4b74acd05282f80b6d64ac82225650b77a"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "zune-core@0.4.12"
+      ],
+      "revision": "f8fbb123d5ed04441e8324a555bfcda0cb1bd28f",
+      "files": [
+        {
+          "file": "supplemental/zune-core-0.4.12/LICENSE.md",
+          "source": "https://raw.githubusercontent.com/etemesi254/zune-image/f8fbb123d5ed04441e8324a555bfcda0cb1bd28f/LICENSE.md",
+          "sha256": "c6dff146a9f31848ac296faa5a08a4253caf2c384c86f906dc99e7fc0a39cc8c"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "zune-inflate@0.2.54"
+      ],
+      "revision": "69502ce83fdfecdd0beefd677e2abb3781b29d98",
+      "files": [
+        {
+          "file": "supplemental/zune-inflate-0.2.54/LICENSE.md",
+          "source": "https://raw.githubusercontent.com/etemesi254/zune-image/69502ce83fdfecdd0beefd677e2abb3781b29d98/LICENSE.md",
+          "sha256": "e870d7fd7819a9f0453c62798cb52ae95d148a8c91dc2de1d983f997143c72de"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "zune-jpeg@0.4.21"
+      ],
+      "revision": "fa2c767a01d7d9373911d0bf63e0588553d67e0e",
+      "files": [
+        {
+          "file": "supplemental/zune-jpeg-0.4.21/LICENSE.md",
+          "source": "https://raw.githubusercontent.com/etemesi254/zune-image/fa2c767a01d7d9373911d0bf63e0588553d67e0e/LICENSE.md",
+          "sha256": "c6dff146a9f31848ac296faa5a08a4253caf2c384c86f906dc99e7fc0a39cc8c"
+        }
+      ]
+    },
+    {
+      "packages": [
+        "mac@0.1.1"
+      ],
+      "registry_sha256": "c41e0c4fef86961ac6d6f8a82609f55f31b05e4fce149ac5710e439df7619ba4",
+      "include_apache_text": true,
+      "selected_license": "Apache-2.0",
+      "note": "旧 crate 不含 VCS 元数据或独立许可文件。按锁定 .crate 校验和及 README 原文核对，保留作者和 MIT/Apache-2.0 声明，并选择其中 Apache-2.0 附上完整条款；未编造版权行。",
+      "files": [
+        {
+          "file": "supplemental/mac-0.1.1/README.md",
+          "source": "https://static.crates.io/crates/mac/mac-0.1.1.crate",
+          "archive_member": "mac-0.1.1/README.md",
+          "sha256": "8edb7a912d295acf1e1cfeafdd19a6813a63b301c7bbfda3c67f65509bd8d8cc"
+        }
+      ]
+    }
+  ]
+}

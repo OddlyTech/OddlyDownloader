@@ -9,14 +9,24 @@ targets = [
 [advisories]
 version = 2
 yanked = "deny"
-ignore = []
+# Exact versions approved for desktop development in decision 31; review at
+# every phase exit. scripts/check-advisory-scope.py enforces the version scope.
+# Known vulnerabilities remain blocking, including RUSTSEC-2026-0293.
+ignore = [
+    { id = "RUSTSEC-2024-0384", reason = "Decision 31: desktop GPUI uses instant 0.1.13; review migration at each phase exit." },
+    { id = "RUSTSEC-2024-0436", reason = "Decision 31: GPUI/metal/pulp use paste 1.0.15 at compile time; review replacement at each phase exit." },
+    { id = "RUSTSEC-2026-0206", reason = "Decision 31: GPUI SVG uses rustybuzz 0.20.1; review harfrust migration at each phase exit." },
+    { id = "RUSTSEC-2026-0192", reason = "Decision 31: GPUI/font/SVG uses ttf-parser 0.25.1; review fontations migration at each phase exit." },
+    { id = "RUSTSEC-2026-0371", reason = "Decision 31: Linux GUI uses zbus_names 4.3.5; review migration to zbus 6 at each phase exit." },
+    { id = "RUSTSEC-2026-0370", reason = "Decision 31: Linux GUI uses zvariant 5.15.1; review migration to zbus 6 at each phase exit." },
+    { id = "RUSTSEC-2026-0372", reason = "Decision 31: Linux GUI uses zvariant_derive 5.15.1; review migration to zbus 6 at each phase exit." },
+]
 
 [licenses]
 version = 2
 confidence-threshold = 0.8
-# Permissive licenses only. MPL-2.0 is file-level copyleft and is accepted for
-# unmodified dependencies (e.g. option-ext via directories). Anything GPL/AGPL
-# must fail this gate; such tools are only ever invoked as external processes.
+# Permissive licenses by default. Unmodified MPL transitive dependencies are
+# allowed only by the package/version exceptions approved in decision 12.
 allow = [
     "0BSD",
     "Apache-2.0",
@@ -28,10 +38,25 @@ allow = [
     "CDLA-Permissive-2.0",
     "ISC",
     "MIT",
-    "MPL-2.0",
     "Unicode-3.0",
+    "Unlicense",
     "Zlib",
 ]
+
+[[licenses.exceptions]]
+name = "option-ext"
+version = "=0.2.0"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+name = "cbindgen"
+version = "=0.28.0"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+name = "dwrote"
+version = "=0.11.5"
+allow = ["MPL-2.0"]
 
 [bans]
 multiple-versions = "warn"

@@ -1,0 +1,10 @@
+installer-product-name = 怪下载
+installer-file-description = 怪下载安装程序
+installer-section = 程序文件
+installer-invalid-directory = 无法使用此文件夹。请选择空文件夹，或已登记的怪下载安装文件夹，避开链接和过长的路径。
+installer-busy = 请关闭怪下载、后台下载服务及其他安装程序，然后重试。
+installer-failed = 安装未能完成，原有文件已恢复。请检查文件夹权限和剩余空间，然后重试。
+installer-rollback-failed = 安装未能完成，部分原有文件未能恢复。请保留安装文件夹中的备份文件夹，以便恢复。
+installer-uninstall-failed = 部分文件未能移除。请关闭正在使用此文件夹的程序，检查权限，然后重新运行卸载程序。
+installer-cleanup-warning = 安装已完成，但部分备份文件未能删除，已保留在安装文件夹中。
+installer-requires-windows64 = 此安装程序需要 64 位 Windows。

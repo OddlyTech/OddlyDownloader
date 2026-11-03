@@ -1,0 +1,10 @@
+installer-product-name = OddlyDownloader
+installer-file-description = OddlyDownloader インストーラー
+installer-section = アプリケーションファイル
+installer-invalid-directory = このフォルダーは使用できません。空のフォルダー、または登録済みの OddlyDownloader のインストール先を選んでください。リンクや長すぎるパスは使用できません。
+installer-busy = OddlyDownloader、バックグラウンドのダウンロードサービス、および他のインストーラーを終了してから、もう一度お試しください。
+installer-failed = インストールを完了できませんでした。元のファイルは復元されました。フォルダーのアクセス権と空き容量を確認してから、もう一度お試しください。
+installer-rollback-failed = インストールを完了できず、一部の元のファイルを復元できませんでした。復元に備えて、インストール先のバックアップフォルダーを残してください。
+installer-uninstall-failed = 一部のファイルを削除できませんでした。このフォルダーを使用するプログラムを終了し、アクセス権を確認してから、アンインストーラーを再実行してください。
+installer-cleanup-warning = インストールは完了しましたが、一部のバックアップファイルを削除できませんでした。これらはインストール先に残されています。
+installer-requires-windows64 = このインストーラーには 64 ビット版 Windows が必要です。
